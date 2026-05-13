@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/global.css';
+---
+
+<BaseLayout title="Dashboard">
+  <div class="w-full space-y-6">
+
+    <!-- Header del dashboard -->
+    <div class="cyber-card p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-[var(--color-matrix-green)] font-display text-xl 
+                     font-bold tracking-widest">
+            BIENVENIDO AL SISTEMA
+          </h1>
+          <p class="text-[var(--color-cyber-text-dim)] text-sm font-mono mt-1">
+            Acceso autorizado — Sesión activa
+          </p>
+        </div>
+        <!-- Botón logout -->
+        <button
+          id="logout-btn"
+          class="cyber-btn px-4 py-2 text-xs tracking-widest rounded
+                 border-[var(--color-cyber-red)] text-[var(--color-cyber-red)]
+                 hover:bg-[var(--color-cyber-red)] hover:text-[var(--color-cyber-black)]"
+        >
+          [ CERRAR SESIÓN ]
+        </button>
+      </div>
+    </div>
+
+    <!-- Status del sistema -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+      <div class="cyber-card p-4 text-center">
+        <p class="text-[var(--color-cyber-text-dim)] text-xs font-mono 
+                  tracking-widest uppercase mb-2">
+          Estado
+        </p>
+        <p class="text-[var(--color-matrix-green)] font-display font-bold">
+          ONLINE
+        </p>
+      </div>
+
+      <div class="cyber-card p-4 text-center">
+        <p class="text-[var(--color-cyber-text-dim)] text-xs font-mono 
+                  tracking-widest uppercase mb-2">
+          Seguridad
+        </p>
+        <p class="text-[var(--color-cyber-cyan)] font-display font-bold">
+          JWT ACTIVO
+        </p>
+      </div>
+
+      <div class="cyber-card p-4 text-center">
+        <p class="text-[var(--color-cyber-text-dim)] text-xs font-mono 
+                  tracking-widest uppercase mb-2">
+          Sesión
+        </p>
+        <p class="text-[var(--color-matrix-green)] font-display font-bold" 
+           id="session-timer">
+          15:00
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Info del token -->
+    <div class="cyber-card p-6 space-y-3">
+      <h2 class="text-[var(--color-matrix-green)] font-mono text-sm 
+                 tracking-widest uppercase mb-4">
+        ▸ Información de sesión
+      </h2>
+      <div id="user-info" class="space-y-2 font-mono text-sm text-[var(--color-cyber-text-dim)]">
+        Cargando datos de sesión...
+      </div>
+    </div>
+
+  </div>
+</BaseLayout>
+
+<script>
+  import { authStore, clearToken } from '../stores/authStore';
+  import api from '../lib/api';
+
+  // ── Mostrar info del token ──
+  const userInfoEl = document.getElementById('user-info');
+  const state = authStore.get();
+
+  if (state.user && userInfoEl) {
+    userInfoEl.innerHTML = `
+      <p><span class="text-[var(--color-matrix-green)]">USUARIO:</span> ${state.user.sub}</p>
+      <p><span class="text-[var(--color-matrix-green)]">ROL:</span> ${state.user.role ?? 'user'}</p>
+      <p><span class="text-[var(--color-matrix-green)]">EXPIRA:</span> ${new Date(state.user.exp * 1000).toLocaleTimeString()}</p>
+    `;
+  }
+
+  // ── Temporizador de sesión (15 min) ──
+  const timerEl = document.getElementById('session-timer');
+  let seconds = 15 * 60;
+
+  const interval = setInterval(() => {
+    seconds--;
+    if (seconds <= 0) {
+      clearInterval(interval);
+      return;
+    }
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    if (timerEl) timerEl.textContent = `${m}:${s}`;
+  }, 1000);
+
+  // ── Logout ──
+  const logoutBtn = document.getElementById('logout-btn');
+
+  logoutBtn?.addEventListener('click', async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // Si falla el endpoint, igual limpiamos el estado local
+    } finally {
+      clearToken();
+      window.location.href = '/login';
+    }
+  });
+</script>

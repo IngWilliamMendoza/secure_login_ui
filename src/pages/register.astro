@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RegisterForm from '../components/auth/RegisterForm';
+import '../styles/global.css';
+
+const RECAPTCHA_SITE_KEY = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY;
+---
+
+<BaseLayout title="Registro">
+  <div class="w-full">
+
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <div class="inline-block border border-[var(--color-cyber-cyan)]
+                  px-4 py-1 text-xs font-mono text-[var(--color-cyber-cyan)]
+                  tracking-widest mb-4">
+        SISTEMA SEGURO v1.0
+      </div>
+      <div class="flex items-center justify-center gap-2 text-[var(--color-cyber-text-dim)] text-xs font-mono">
+        <span class="w-8 h-px bg-[var(--color-cyber-cyan)]"></span>
+        REGISTRO DE NUEVO USUARIO
+        <span class="w-8 h-px bg-[var(--color-cyber-cyan)]"></span>
+      </div>
+    </div>
+
+    <!-- Formulario de Registro -->
+    <RegisterForm
+      client:load
+      recaptchaSiteKey={RECAPTCHA_SITE_KEY}
+    />
+
+    <!-- Footer -->
+    <div class="mt-6 text-center text-xs text-[var(--color-cyber-text-dim)] font-mono">
+      <span>CONEXIÓN ENCRIPTADA</span>
+      <span class="mx-2 text-[var(--color-cyber-cyan)]">■</span>
+      <span>JWT + RECAPTCHA v3</span>
+    </div>
+
+  </div>
+</BaseLayout>

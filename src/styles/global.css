@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════
+   FUENTES
+═══════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+/* ═══════════════════════════════════════
+   TEMA CYBERPUNK — Variables globales
+═══════════════════════════════════════ */
+@theme {
+  /* Colores base */
+  --color-cyber-black:    #0a0a0f;
+  --color-cyber-dark:     #0d1117;
+  --color-cyber-card:     #111827;
+
+  /* Verde Matrix */
+  --color-matrix-green:       #00ff41;
+  --color-matrix-green-dim:   #00cc33;
+  --color-matrix-green-glow:  #00ff4133;
+
+  /* Cyan futurista */
+  --color-cyber-cyan:         #00f5ff;
+  --color-cyber-cyan-dim:     #00c4cc;
+  --color-cyber-cyan-glow:    #00f5ff33;
+
+  /* Magenta/Rojo de alerta */
+  --color-cyber-red:          #ff003c;
+  --color-cyber-red-glow:     #ff003c33;
+
+  /* Bordes y texto */
+  --color-cyber-border:       #00ff4122;
+  --color-cyber-text:         #c9d1d9;
+  --color-cyber-text-dim:     #8b949e;
+
+  /* Fuentes */
+  --font-mono:     'Share Tech Mono', monospace;
+  --font-display:  'Orbitron', monospace;
+}
+
+/* ═══════════════════════════════════════
+   ESTILOS BASE
+═══════════════════════════════════════ */
+body {
+  background-color: var(--color-cyber-black);
+  color: var(--color-cyber-text);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════
+   ANIMACIONES
+═══════════════════════════════════════ */
+
+/* Parpadeo cursor Matrix */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* Pulso de brillo en bordes */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 5px var(--color-matrix-green-glow),
+                          0 0 10px var(--color-matrix-green-glow); }
+  50%       { box-shadow: 0 0 15px var(--color-matrix-green-glow),
+                          0 0 30px var(--color-matrix-green-glow),
+                          0 0 45px var(--color-matrix-green-glow); }
+}
+
+/* Scanline (línea que barre la pantalla) */
+@keyframes scanline {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+/* Entrada con fade desde abajo */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Glitch de texto */
+@keyframes glitch {
+  0%   { clip-path: inset(40% 0 61% 0); transform: translate(-2px, 0); }
+  20%  { clip-path: inset(92% 0 1% 0);  transform: translate(2px, 0);  }
+  40%  { clip-path: inset(43% 0 1% 0);  transform: translate(1px, 0);  }
+  60%  { clip-path: inset(25% 0 58% 0); transform: translate(-1px, 0); }
+  80%  { clip-path: inset(54% 0 7% 0);  transform: translate(2px, 0);  }
+  100% { clip-path: inset(58% 0 43% 0); transform: translate(-2px, 0); }
+}
+
+/* ═══════════════════════════════════════
+   CLASES UTILITARIAS CYBERPUNK
+═══════════════════════════════════════ */
+
+.cyber-grid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--color-cyber-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-cyber-border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+}
+
+/* Tarjeta con borde brillante */
+.cyber-card {
+  background-color: var(--color-cyber-card);
+  border: 1px solid var(--color-cyber-border);
+  border-radius: 0.5rem;
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+/* Input estilo terminal */
+.cyber-input {
+  background-color: var(--color-cyber-dark);
+  border: 1px solid var(--color-matrix-green-dim);
+  color: var(--color-matrix-green);
+  font-family: var(--font-mono);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cyber-input:focus {
+  border-color: var(--color-matrix-green);
+  box-shadow: 0 0 10px var(--color-matrix-green-glow);
+}
+
+.cyber-input::placeholder {
+  color: var(--color-cyber-text-dim);
+}
+
+/* Botón principal */
+.cyber-btn {
+  background-color: transparent;
+  border: 1px solid var(--color-matrix-green);
+  color: var(--color-matrix-green);
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.cyber-btn:hover {
+  background-color: var(--color-matrix-green);
+  color: var(--color-cyber-black);
+  box-shadow: 0 0 20px var(--color-matrix-green-glow);
+}
+
+/* Texto con efecto glitch */
+.cyber-glitch {
+  position: relative;
+  color: var(--color-matrix-green);
+  font-family: var(--font-display);
+}
+
+.cyber-glitch::before,
+.cyber-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cyber-glitch::before {
+  color: var(--color-cyber-cyan);
+  animation: glitch 3s infinite linear alternate-reverse;
+}
+
+.cyber-glitch::after {
+  color: var(--color-cyber-red);
+  animation: glitch 2s infinite linear alternate-reverse;
+}
+
+/* Efecto scanline sobre el fondo */
+.scanline::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(
+    transparent,
+    var(--color-matrix-green-glow),
+    transparent
+  );
+  animation: scanline 4s linear infinite;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Entrada animada */
+.fade-in-up {
+  animation: fade-in-up 0.6s ease-out forwards;
+}
